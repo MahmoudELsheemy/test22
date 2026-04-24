@@ -1,5 +1,3 @@
-import type { LocalizedString } from "@/lib/types/common"
-
 export type OwnerPersonalProfile = {
   fullName: string
   email: string
@@ -7,13 +5,13 @@ export type OwnerPersonalProfile = {
 }
 
 export type OwnerVenueProfile = {
-  playgroundName: LocalizedString
-  location: LocalizedString
+  playgroundName: string
+  location: string
   venuePhone: string
   paymentMethodsNote: string
   workingHours: string
   pitchTypes: string
-  about: LocalizedString
+  about: string
   coverImageUrl: string
   avatarUrl: string
 }

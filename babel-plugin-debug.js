@@ -1,7 +1,7 @@
 module.exports = function debugComponentPlugin(babel) {
   const { types: t } = babel;
 
-  const ALLOWED_TAGS = [
+  const ALLOWED_HTML_TAGS = [
     "div",
     "section",
     "main",
@@ -9,6 +9,26 @@ module.exports = function debugComponentPlugin(babel) {
     "footer",
     "form",
     "button",
+    "a",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "p",
+    "span",
+    "label",
+    "input",
+    "textarea",
+    "select",
+    "option",
+    "ul",
+    "ol",
+    "li",
+    "img",
+    "svg",
+    "nav",
   ];
 
   function toProjectPath(filename) {
@@ -36,13 +56,6 @@ module.exports = function debugComponentPlugin(babel) {
     );
   }
 
-  function isAllowedHtmlElement(nameNode) {
-    return (
-      t.isJSXIdentifier(nameNode) &&
-      ALLOWED_TAGS.includes(nameNode.name)
-    );
-  }
-
   function hasAttribute(node, attrName) {
     return node.attributes.some(
       (attr) =>
@@ -50,6 +63,26 @@ module.exports = function debugComponentPlugin(babel) {
         t.isJSXIdentifier(attr.name) &&
         attr.name.name === attrName
     );
+  }
+
+  function getJsxName(nameNode) {
+    if (t.isJSXIdentifier(nameNode)) return nameNode.name;
+
+    if (t.isJSXMemberExpression(nameNode)) {
+      return getJsxName(nameNode.property);
+    }
+
+    return null;
+  }
+
+  function isAllowedElement(nameNode) {
+    const name = getJsxName(nameNode);
+    if (!name) return false;
+
+    const isAllowedHtml = ALLOWED_HTML_TAGS.includes(name);
+    const isCustomComponent = /^[A-Z]/.test(name);
+
+    return isAllowedHtml || isCustomComponent;
   }
 
   function findComponentName(path) {
@@ -78,7 +111,7 @@ module.exports = function debugComponentPlugin(babel) {
         const filename = state.file.opts.filename;
         if (!isProjectFile(filename)) return;
 
-        if (!isAllowedHtmlElement(path.node.name)) return;
+        if (!isAllowedElement(path.node.name)) return;
 
         if (hasAttribute(path.node, "data-component-path")) return;
 
@@ -104,6 +137,10 @@ module.exports = function debugComponentPlugin(babel) {
           t.jsxAttribute(
             t.jsxIdentifier("data-component-line"),
             t.stringLiteral(String(line))
+          ),
+          t.jsxAttribute(
+            t.jsxIdentifier("data-component-column"),
+            t.stringLiteral(String(column))
           ),
           t.jsxAttribute(
             t.jsxIdentifier("data-component-name"),

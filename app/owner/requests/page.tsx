@@ -91,12 +91,12 @@ export default function OwnerRequestsPage() {
         <p className="mt-2 text-sm text-muted-foreground">{t("ownerRequests.subtitle")}</p>
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as "pipeline" | "awaiting")} className="w-full">
-        <TabsList className="grid w-full max-w-lg grid-cols-2 bg-muted p-1">
-          <TabsTrigger value="pipeline" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as "pipeline" | "awaiting")} className="w-full m-auto">
+        <TabsList className=" m-auto grid w-full max-w-lg grid-cols-2 bg-muted p-1">
+          {/* <TabsTrigger value="pipeline" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             {t("ownerRequests.tabPipeline")} ({pipelineBookings.length})
-          </TabsTrigger>
-          <TabsTrigger value="awaiting" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          </TabsTrigger> */}
+          <TabsTrigger value="awaiting" className=" bg-primary m-auto data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             {t("ownerRequests.tabAwaiting")} ({pendingApprovals.length})
           </TabsTrigger>
         </TabsList>

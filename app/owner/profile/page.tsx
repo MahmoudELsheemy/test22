@@ -1,5 +1,4 @@
 "use client"
-
 import { useState } from "react"
 import Image from "next/image"
 import { Building2, CreditCard, Phone, UserRound, Upload, Camera } from "lucide-react"
@@ -12,8 +11,24 @@ import { Separator } from "@/components/ui/separator"
 import { useAppTranslations } from "@/hooks/use-app-translations"
 import { useOwnerProfile } from "@/hooks/use-owner-profile"
 
+
+function asText(value: unknown): string {
+  if (typeof value === "string") return value
+
+  if (
+    value &&
+    typeof value === "object" &&
+    ("ar" in value || "en" in value)
+  ) {
+    const localized = value as { ar?: string; en?: string }
+    return localized.ar || localized.en || ""
+  }
+
+  return ""
+}
+
 export default function OwnerProfilePage() {
-  const { t, language, hasHydrated } = useAppTranslations()
+  const { t, hasHydrated } = useAppTranslations()
   const { personal, venue, setPersonal, setVenue } = useOwnerProfile()
 
   const [coverFile, setCoverFile] = useState<File | null>(null)
@@ -21,27 +36,21 @@ export default function OwnerProfilePage() {
 
   const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file) {
-      setCoverFile(file)
-      const url = URL.createObjectURL(file)
-      setVenue({ coverImageUrl: url })
-    }
+    if (!file) return
+
+    setCoverFile(file)
+    setVenue({ coverImageUrl: URL.createObjectURL(file) })
   }
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file) {
-      setAvatarFile(file)
-      const url = URL.createObjectURL(file)
-      setVenue({ avatarUrl: url })
-    }
+    if (!file) return
+
+    setAvatarFile(file)
+    setVenue({ avatarUrl: URL.createObjectURL(file) })
   }
 
   if (!hasHydrated) return null
-
-  const pgName = venue.playgroundName[language] || venue.playgroundName.en
-  const loc = venue.location[language] || venue.location.en
-  const about = venue.about[language] || venue.about.en
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
@@ -99,7 +108,7 @@ export default function OwnerProfilePage() {
                 {t("ownerProfilePage.kicker")}
               </p>
               <h1 className="text-2xl font-semibold text-foreground">{personal.fullName}</h1>
-              <p className="text-sm text-muted-foreground">{pgName}</p>
+              <p className="text-sm text-muted-foreground">{asText(venue.playgroundName)}</p>
             </div>
           </div>
         </div>
@@ -160,194 +169,123 @@ export default function OwnerProfilePage() {
           </CardHeader>
 
           <CardContent className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label className="text-slate-400">{t("ownerProfilePage.playgroundNameEn")}</Label>
-                <Input
-                  value={venue.playgroundName.en}
-                  onChange={(e) =>
-                    setVenue({
-                      playgroundName: {
-                        ...venue.playgroundName,
-                        en: e.target.value,
-                      },
-                    })
-                  }
-                  className="border-slate-700 bg-slate-950 text-slate-100"
-                />
-              </div>
+            <div className="space-y-2">
+              <Label className="text-foreground">{t("ownerProfilePage.playgroundName")}</Label>
+              <Input
+                value={asText(venue.playgroundName)}
 
-              <div className="space-y-2">
-                <Label className="text-slate-400">{t("ownerProfilePage.playgroundNameAr")}</Label>
-                <Input
-                  value={venue.playgroundName.ar}
-                  onChange={(e) =>
-                    setVenue({
-                      playgroundName: {
-                        ...venue.playgroundName,
-                        ar: e.target.value,
-                      },
-                    })
-                  }
-                  className="border-slate-700 bg-slate-950 text-slate-100"
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label className="text-slate-400">{t("ownerProfilePage.locationEn")}</Label>
-                <Input
-                  value={venue.location.en}
-                  onChange={(e) =>
-                    setVenue({
-                      location: {
-                        ...venue.location,
-                        en: e.target.value,
-                      },
-                    })
-                  }
-                  className="border-slate-700 bg-slate-950 text-slate-100"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-slate-400">{t("ownerProfilePage.locationAr")}</Label>
-                <Input
-                  value={venue.location.ar}
-                  onChange={(e) =>
-                    setVenue({
-                      location: {
-                        ...venue.location,
-                        ar: e.target.value,
-                      },
-                    })
-                  }
-                  className="border-slate-700 bg-slate-950 text-slate-100"
-                />
-              </div>
+                onChange={(e) => setVenue({ playgroundName: e.target.value })}
+                className="border-border bg-background text-foreground"
+              />
             </div>
 
             <div className="space-y-2">
-              <Label className="flex items-center gap-2 text-slate-400">
+              <Label className="text-foreground">{t("ownerProfilePage.location")}</Label>
+              <Input
+                value={asText(venue.location)}
+
+                onChange={(e) => setVenue({ location: e.target.value })}
+                className="border-border bg-background text-foreground"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2 text-foreground">
                 <Phone className="h-3.5 w-3.5" />
                 {t("ownerProfilePage.venuePhone")}
               </Label>
               <Input
-                value={venue.venuePhone}
+                value={asText(venue.venuePhone)}
                 onChange={(e) => setVenue({ venuePhone: e.target.value })}
-                className="border-slate-700 bg-slate-950 text-slate-100"
+                className="border-border bg-background text-foreground"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-400">{t("ownerProfilePage.workingHours")}</Label>
+              <Label className="text-foreground">{t("ownerProfilePage.workingHours")}</Label>
               <Input
-                value={venue.workingHours}
+                value={asText(venue.workingHours)}
                 onChange={(e) => setVenue({ workingHours: e.target.value })}
-                className="border-slate-700 bg-slate-950 text-slate-100"
+                className="border-border bg-background text-foreground"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-400">{t("ownerProfilePage.pitchTypes")}</Label>
+              <Label className="text-foreground">{t("ownerProfilePage.pitchTypes")}</Label>
               <Input
-                value={venue.pitchTypes}
+                value={asText(venue.pitchTypes)}
                 onChange={(e) => setVenue({ pitchTypes: e.target.value })}
-                className="border-slate-700 bg-slate-950 text-slate-100"
+                className="border-border bg-background text-foreground"
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label className="text-slate-400">{t("ownerProfilePage.aboutEn")}</Label>
-                <Textarea
-                  value={venue.about.en}
-                  onChange={(e) =>
-                    setVenue({
-                      about: {
-                        ...venue.about,
-                        en: e.target.value,
-                      },
-                    })
-                  }
-                  className="border-slate-700 bg-slate-950 text-slate-100"
-                  rows={4}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-slate-400">{t("ownerProfilePage.aboutAr")}</Label>
-                <Textarea
-                  value={venue.about.ar}
-                  onChange={(e) =>
-                    setVenue({
-                      about: {
-                        ...venue.about,
-                        ar: e.target.value,
-                      },
-                    })
-                  }
-                  className="border-slate-700 bg-slate-950 text-slate-100"
-                  rows={4}
-                />
-              </div>
+            <div className="space-y-2">
+              <Label className="text-foreground">{t("ownerProfilePage.about")}</Label>
+              <Textarea
+                value={asText(venue.about)}
+                onChange={(e) => setVenue({ about: e.target.value })}
+                className="border-border bg-background text-foreground"
+                rows={4}
+              />
             </div>
 
-            <Separator className="bg-slate-800" />
+            <Separator />
 
             <div className="space-y-2">
-              <Label className="flex items-center gap-2 text-slate-400">
+              <Label className="flex items-center gap-2 text-foreground">
                 <CreditCard className="h-3.5 w-3.5" />
                 {t("ownerProfilePage.paymentMethods")}
               </Label>
               <Textarea
-                value={venue.paymentMethodsNote}
+                value={asText(venue.paymentMethodsNote)}
                 onChange={(e) => setVenue({ paymentMethodsNote: e.target.value })}
-                className="border-slate-700 bg-slate-950 text-slate-100"
+                className="border-border bg-background text-foreground"
                 rows={3}
               />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label className="text-slate-400">{t("ownerProfilePage.coverUrl")}</Label>
+                <Label className="text-foreground">{t("ownerProfilePage.coverUrl")}</Label>
                 <Input
-                  value={venue.coverImageUrl}
+                  value={asText(venue.coverImageUrl)}
                   onChange={(e) => setVenue({ coverImageUrl: e.target.value })}
-                  className="border-slate-700 bg-slate-950 text-slate-100"
+                  className="border-border bg-background text-foreground"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-400">{t("ownerProfilePage.avatarUrl")}</Label>
+                <Label className="text-foreground">{t("ownerProfilePage.avatarUrl")}</Label>
                 <Input
-                  value={venue.avatarUrl}
+                  value={asText(venue.avatarUrl)}
                   onChange={(e) => setVenue({ avatarUrl: e.target.value })}
-                  className="border-slate-700 bg-slate-950 text-slate-100"
+                  className="border-border bg-background text-foreground"
                 />
               </div>
             </div>
 
-            <p className="text-xs text-slate-500">{t("ownerProfilePage.savedHint")}</p>
+            <p className="text-xs text-muted-foreground">{t("ownerProfilePage.savedHint")}</p>
           </CardContent>
         </Card>
       </div>
 
-      <Card className="border-slate-800 bg-slate-900/30">
+      <Card className="border-border bg-card">
         <CardHeader>
-          <CardTitle className="text-white">{t("ownerProfilePage.previewTitle")}</CardTitle>
-          <CardDescription className="text-slate-500">
+          <CardTitle className="text-foreground">{t("ownerProfilePage.previewTitle")}</CardTitle>
+          <CardDescription className="text-muted-foreground">
             {t("ownerProfilePage.previewSubtitle")}
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-2 text-sm text-slate-300">
+        <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
-            <span className="text-slate-500">{t("ownerProfilePage.previewLocation")}:</span> {loc}
+            <span className="text-foreground">{t("ownerProfilePage.previewLocation")}:</span>{" "}
+            {asText(venue.location)}
+
           </p>
           <p>
-            <span className="text-slate-500">{t("ownerProfilePage.previewAbout")}:</span> {about}
+            <span className="text-foreground">{t("ownerProfilePage.previewAbout")}:</span>{" "}
+            {asText(venue.about)}
           </p>
         </CardContent>
       </Card>

@@ -1,4 +1,4 @@
-import type { EntityId, LocalizedString } from "@/lib/types/common"
+import type { EntityId } from "@/lib/types/common"
 
 export type TournamentStatus = "open" | "full" | "completed"
 
@@ -9,13 +9,12 @@ export type TournamentPrizeBreakdown = {
   bestGoalkeeper: number
 }
 
-/** List card / discovery (tournaments index, home teaser). */
 export type TournamentSummary = {
   id: EntityId
-  name: LocalizedString
+  name: string
   imageUrl: string
-  venueName: LocalizedString
-  scheduleLabel: LocalizedString
+  venueName: string
+  scheduleLabel: string
   entryFeePerTeam: number
   teamsJoined: number
   maxTeams: number
@@ -24,17 +23,20 @@ export type TournamentSummary = {
 }
 
 export type TournamentTeamPreview = {
-  name: LocalizedString
+  name: string
   players: number
-  captain: { username: string; avatar: string | null }
+  captain: {
+    username: string
+    avatar: string | null
+  }
 }
 
 export type TournamentDetail = TournamentSummary & {
-  address: LocalizedString
-  formatLabel: LocalizedString
-  description: LocalizedString
-  startDateLabel: LocalizedString
-  endDateLabel: LocalizedString
+  address: string
+  formatLabel: string
+  description: string
+  startDateLabel: string
+  endDateLabel: string
   pointsEarned: {
     participation: number
     winner: number

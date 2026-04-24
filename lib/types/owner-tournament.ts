@@ -1,18 +1,17 @@
-import type { LocalizedString } from "@/lib/types/common"
 import type { TournamentPrizeBreakdown } from "@/lib/types/tournament"
 
 export type OwnerTournamentRecord = {
   id: string
   createdAt: number
-  name: LocalizedString
-  description: LocalizedString
+  name: string
+  description: string
   entryFeePerTeam: number
   maxTeams: number
-  scheduleLabel: LocalizedString
-  startDateLabel: LocalizedString
-  endDateLabel: LocalizedString
+  scheduleLabel: string
+  startDateLabel: string
+  endDateLabel: string
   imageUrl: string
-  venueName: LocalizedString
+  venueName: string
   prize: TournamentPrizeBreakdown
   published: boolean
   status: "active" | "ended"
